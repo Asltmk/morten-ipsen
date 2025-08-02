@@ -1,0 +1,456 @@
+"use client"
+
+import type React from "react"
+
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Upload, Save, Eye, EyeOff, Settings } from "lucide-react"
+import { useRouter } from "next/navigation"
+
+interface Girl {
+  id: string
+  name: string
+  age: number
+  location: string
+  description: string
+  avatar: string
+  online: boolean
+}
+
+export default function AdminPage() {
+  const [girls, setGirls] = useState<Girl[]>([])
+  const [selectedGirl, setSelectedGirl] = useState<Girl | null>(null)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string>("")
+  const [adminPassword, setAdminPassword] = useState("")
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const router = useRouter()
+
+  const ADMIN_PASSWORD = "lustlines2024" // Change this to your secret password
+
+  const allGirls: Girl[] = [
+    {
+      id: "emma",
+      name: "Emma",
+      age: 22,
+      location: "Copenhagen",
+      description: "I'm studying psychology and love deep conversations about life.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Emma",
+      online: true,
+    },
+    {
+      id: "sophia",
+      name: "Sophia",
+      age: 24,
+      location: "Aarhus",
+      description: "Working as a marketing coordinator. I enjoy traveling and trying new restaurants.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Sophia",
+      online: true,
+    },
+    {
+      id: "luna",
+      name: "Luna",
+      age: 20,
+      location: "Odense",
+      description: "Art student with a passion for photography.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Luna",
+      online: false,
+    },
+    {
+      id: "mia",
+      name: "Mia",
+      age: 23,
+      location: "Aalborg",
+      description: "Fitness instructor who loves staying active.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Mia",
+      online: true,
+    },
+    {
+      id: "aria",
+      name: "Aria",
+      age: 21,
+      location: "Esbjerg",
+      description: "Business student with interests in entrepreneurship.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Aria",
+      online: true,
+    },
+    {
+      id: "zoe",
+      name: "Zoe",
+      age: 19,
+      location: "Roskilde",
+      description: "Just started university studying literature.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Zoe",
+      online: true,
+    },
+    {
+      id: "isabella",
+      name: "Isabella",
+      age: 25,
+      location: "Vejle",
+      description: "Fashion design student who loves creativity and style.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Isabella",
+      online: true,
+    },
+    {
+      id: "olivia",
+      name: "Olivia",
+      age: 22,
+      location: "Herning",
+      description: "Nursing student with a caring personality.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Olivia",
+      online: true,
+    },
+    {
+      id: "maya",
+      name: "Maya",
+      age: 20,
+      location: "Silkeborg",
+      description: "Music student who plays piano and guitar.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Maya",
+      online: false,
+    },
+    {
+      id: "clara",
+      name: "Clara",
+      age: 24,
+      location: "Horsens",
+      description: "Working in digital marketing while studying part-time.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Clara",
+      online: true,
+    },
+    {
+      id: "nora",
+      name: "Nora",
+      age: 19,
+      location: "Kolding",
+      description: "Environmental science student who cares about sustainability.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Nora",
+      online: true,
+    },
+    {
+      id: "stella",
+      name: "Stella",
+      age: 23,
+      location: "Fredericia",
+      description: "Culinary arts student who loves cooking and trying new recipes.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Stella",
+      online: true,
+    },
+    {
+      id: "lily",
+      name: "Lily",
+      age: 21,
+      location: "Svendborg",
+      description: "Dance student who performs ballet and contemporary.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Lily",
+      online: false,
+    },
+    {
+      id: "aurora",
+      name: "Aurora",
+      age: 22,
+      location: "Næstved",
+      description: "Studying international relations and love learning about different cultures.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Aurora",
+      online: true,
+    },
+    {
+      id: "ivy",
+      name: "Ivy",
+      age: 20,
+      location: "Slagelse",
+      description: "Computer science student who codes and games in her free time.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Ivy",
+      online: true,
+    },
+    {
+      id: "ruby",
+      name: "Ruby",
+      age: 25,
+      location: "Hillerød",
+      description: "Working as a graphic designer while freelancing.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Ruby",
+      online: true,
+    },
+    {
+      id: "hazel",
+      name: "Hazel",
+      age: 19,
+      location: "Helsingør",
+      description: "Studying veterinary medicine because I love animals.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Hazel",
+      online: false,
+    },
+    {
+      id: "violet",
+      name: "Violet",
+      age: 23,
+      location: "Randers",
+      description: "Philosophy student who loves deep thinking and intellectual discussions.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Violet",
+      online: true,
+    },
+    {
+      id: "scarlett",
+      name: "Scarlett",
+      age: 24,
+      location: "Viborg",
+      description: "Journalism student who loves writing and storytelling.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Scarlett",
+      online: true,
+    },
+    {
+      id: "grace",
+      name: "Grace",
+      age: 21,
+      location: "Holstebro",
+      description: "Studying architecture and love designing spaces.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Grace",
+      online: true,
+    },
+    {
+      id: "chloe",
+      name: "Chloe",
+      age: 22,
+      location: "Skive",
+      description: "Social work student who wants to make a difference.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Chloe",
+      online: false,
+    },
+    {
+      id: "alice",
+      name: "Alice",
+      age: 20,
+      location: "Thisted",
+      description: "Marine biology student fascinated by ocean life.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Alice",
+      online: true,
+    },
+    {
+      id: "rose",
+      name: "Rose",
+      age: 25,
+      location: "Frederikshavn",
+      description: "Working as a yoga instructor while studying holistic health.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Rose",
+      online: true,
+    },
+    {
+      id: "iris",
+      name: "Iris",
+      age: 19,
+      location: "Hjørring",
+      description: "Studying languages and dream of traveling the world.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Iris",
+      online: true,
+    },
+    {
+      id: "jasmine",
+      name: "Jasmine",
+      age: 23,
+      location: "Skagen",
+      description: "Fine arts student who paints and sculpts.",
+      avatar: "/placeholder.svg?height=200&width=200&text=Jasmine",
+      online: true,
+    },
+  ]
+
+  useEffect(() => {
+    // Load saved images from localStorage
+    const savedGirls = allGirls.map((girl) => {
+      const savedAvatar = localStorage.getItem(`girl_avatar_${girl.id}`)
+      return {
+        ...girl,
+        avatar: savedAvatar || girl.avatar,
+      }
+    })
+    setGirls(savedGirls)
+  }, [])
+
+  const handleLogin = () => {
+    if (adminPassword === ADMIN_PASSWORD) {
+      setIsAuthenticated(true)
+    } else {
+      alert("Wrong password!")
+    }
+  }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setImageFile(file)
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleSaveImage = () => {
+    if (selectedGirl && imagePreview) {
+      // Save image to localStorage (in production, upload to cloud storage)
+      localStorage.setItem(`girl_avatar_${selectedGirl.id}`, imagePreview)
+
+      // Update girls array
+      const updatedGirls = girls.map((girl) => (girl.id === selectedGirl.id ? { ...girl, avatar: imagePreview } : girl))
+      setGirls(updatedGirls)
+
+      // Reset
+      setSelectedGirl(null)
+      setImageFile(null)
+      setImagePreview("")
+
+      alert("Image saved successfully!")
+    }
+  }
+
+  const toggleOnlineStatus = (girlId: string) => {
+    const updatedGirls = girls.map((girl) => (girl.id === girlId ? { ...girl, online: !girl.online } : girl))
+    setGirls(updatedGirls)
+
+    // Save to localStorage
+    localStorage.setItem(`girl_online_${girlId}`, JSON.stringify(!girls.find((g) => g.id === girlId)?.online))
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-6">
+        <Card className="w-full max-w-md bg-white/90 backdrop-blur-sm border-slate-200">
+          <CardHeader className="text-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Settings className="w-8 h-8 text-white" />
+            </div>
+            <CardTitle className="text-2xl">Admin Login</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                onKeyPress={(e) => e.key === "Enter" && handleLogin()}
+                placeholder="Enter admin password"
+              />
+            </div>
+            <Button onClick={handleLogin} className="w-full">
+              Login
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+            LustLines Admin
+          </h1>
+          <p className="text-slate-600">Manage girls and their images</p>
+        </div>
+
+        {selectedGirl && (
+          <Card className="mb-8 bg-white/90 backdrop-blur-sm border-slate-200">
+            <CardHeader>
+              <CardTitle>Upload Image for {selectedGirl.name}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-4">
+                <Avatar className="w-20 h-20">
+                  <AvatarImage src={imagePreview || selectedGirl.avatar} alt={selectedGirl.name} />
+                  <AvatarFallback>{selectedGirl.name[0]}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="font-semibold">
+                    {selectedGirl.name}, {selectedGirl.age}
+                  </h3>
+                  <p className="text-slate-600">{selectedGirl.location}</p>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="image">Choose Image</Label>
+                <Input id="image" type="file" accept="image/*" onChange={handleImageChange} />
+              </div>
+
+              <div className="flex gap-2">
+                <Button onClick={handleSaveImage} disabled={!imagePreview}>
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Image
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedGirl(null)
+                    setImageFile(null)
+                    setImagePreview("")
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {girls.map((girl) => (
+            <Card key={girl.id} className="bg-white/90 backdrop-blur-sm border-slate-200">
+              <CardHeader className="text-center pb-4">
+                <div className="relative mx-auto mb-4">
+                  <Avatar className="w-20 h-20 mx-auto border-2 border-slate-200">
+                    <AvatarImage src={girl.avatar || "/placeholder.svg"} alt={girl.name} />
+                    <AvatarFallback className="text-lg bg-gradient-to-br from-blue-500 to-indigo-500 text-white">
+                      {girl.name[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  {girl.online && (
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                    </div>
+                  )}
+                </div>
+
+                <CardTitle className="text-lg text-slate-800">
+                  {girl.name}, {girl.age}
+                </CardTitle>
+                <Badge className="bg-slate-100 text-slate-700 mx-auto w-fit">{girl.location}</Badge>
+              </CardHeader>
+
+              <CardContent className="space-y-4">
+                <p className="text-slate-600 text-sm text-center">{girl.description}</p>
+
+                <div className="space-y-2">
+                  <Button onClick={() => setSelectedGirl(girl)} className="w-full bg-blue-600 hover:bg-blue-700">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Change Image
+                  </Button>
+
+                  <Button
+                    onClick={() => toggleOnlineStatus(girl.id)}
+                    variant="outline"
+                    className={`w-full ${girl.online ? "text-green-600 border-green-300" : "text-slate-600 border-slate-300"}`}
+                  >
+                    {girl.online ? <Eye className="w-4 h-4 mr-2" /> : <EyeOff className="w-4 h-4 mr-2" />}
+                    {girl.online ? "Online" : "Offline"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
